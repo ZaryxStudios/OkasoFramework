@@ -227,6 +227,20 @@ public final class ScriptExpressionEvaluator {
                     return a0 + (a1 - a0) * a2;
                 case "rand":
                     return ThreadLocalRandom.current().nextDouble();
+                case "randrange":
+                    return a1 <= a0 ? a0 : ThreadLocalRandom.current().nextDouble(a0, a1);
+                case "atan2":
+                    return Math.atan2(a0, a1);
+                case "pow":
+                    return Math.pow(a0, a1);
+                case "mod":
+                    return Math.abs(a1) < 1e-12 ? 0.0 : a0 % a1;
+                case "sign":
+                    return Math.signum(a0);
+                case "deg":
+                    return Math.toDegrees(a0);
+                case "rad":
+                    return Math.toRadians(a0);
                 case "easein":
                     return a0 * a0;
                 case "easeout":
