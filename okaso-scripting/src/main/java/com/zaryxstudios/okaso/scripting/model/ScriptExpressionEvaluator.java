@@ -26,6 +26,19 @@ public final class ScriptExpressionEvaluator {
             return true;
         }
         String trimmed = conditionExpr.trim();
+        int orIdx = trimmed.indexOf("||");
+        if (orIdx > 0) {
+            return evaluateCondition(trimmed.substring(0, orIdx), vars)
+                    || evaluateCondition(trimmed.substring(orIdx + 2), vars);
+        }
+        int andIdx = trimmed.indexOf("&&");
+        if (andIdx > 0) {
+            return evaluateCondition(trimmed.substring(0, andIdx), vars)
+                    && evaluateCondition(trimmed.substring(andIdx + 2), vars);
+        }
+        if (trimmed.startsWith("!") && !trimmed.startsWith("!=")) {
+            return !evaluateCondition(trimmed.substring(1), vars);
+        }
         String[] operators = {">=", "<=", "!=", "==", ">", "<"};
         for (String op : operators) {
             int idx = trimmed.indexOf(op);
