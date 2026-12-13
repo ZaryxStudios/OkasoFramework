@@ -34,6 +34,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 
 public final class ScriptExecutor {
 
@@ -240,7 +241,7 @@ public final class ScriptExecutor {
             String holoId = "script_" + UUID.randomUUID();
             Hologram hologram = hm.create(holoId, loc, lines);
             if (hologram != null && scheduler != null && step.getDurationTicks() > 0) {
-                scheduler.runLater(() -> hm.delete(holoId), step.getDurationTicks() * 50L);
+                scheduler.runLater(() -> hm.delete(holoId), step.getDurationTicks() * 50L, TimeUnit.MILLISECONDS);
             }
         });
 
@@ -269,7 +270,7 @@ public final class ScriptExecutor {
             item.setGravity(false);
             TaskScheduler scheduler = context.getTaskScheduler();
             if (scheduler != null && step.getDurationTicks() > 0) {
-                scheduler.runLater(item::remove, step.getDurationTicks() * 50L);
+                scheduler.runLater(item::remove, step.getDurationTicks() * 50L, TimeUnit.MILLISECONDS);
             }
         });
 
