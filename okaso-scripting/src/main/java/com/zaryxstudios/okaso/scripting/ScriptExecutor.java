@@ -134,17 +134,10 @@ public final class ScriptExecutor {
             }
             Location loc = resolveLocation(center, step, vars);
             String shape = step.getShape() != null ? step.getShape().toUpperCase() : "POINT";
-            if ("CIRCLE".equals(shape) || "RING".equals(shape)) {
-                double radius = ScriptExpressionEvaluator.evaluate(step.getRadiusExpr(), vars, 1.0);
-                int count = Math.max(1, step.getCount());
-                for (int i = 0; i < count; i++) {
-                    double angle = (2.0 * Math.PI * i) / count;
-                    Location point = loc.clone().add(Math.cos(angle) * radius, 0.0, Math.sin(angle) * radius);
-                    center.getWorld().spawnParticle(particle, point, 1, 0.0, 0.0, 0.0, step.getSpeed());
-                }
-            } else {
-                center.getWorld().spawnParticle(particle, loc, step.getCount(), 0.0, 0.0, 0.0, step.getSpeed());
-            }
+            double radius = ScriptExpressionEvaluator.evaluate(step.getRadiusExpr(), vars, 1.0);
+            double height = ScriptExpressionEvaluator.evaluate(step.getHeightExpr(), vars, 2.0);
+            int count = Math.max(1, step.getCount());
+            spawnParticleShape(center.getWorld(), particle, loc, shape, radius, height, count, step.getSpeed());
         });
 
         registerAction("SOUND", (context, sessionId, player, center, step, vars) -> {
@@ -360,6 +353,113 @@ public final class ScriptExecutor {
                 m3d.despawnSessionModel(sessionId, step.getTag());
             }
         });
+
+        registerAction("SET_VAR", (context, sessionId, player, center, step, vars) -> {
+            if (vars != null && step.getVarName() != null && !step.getVarName().isEmpty()) {
+                double val = ScriptExpressionEvaluator.evaluate(step.getVarValueExpr(), vars, 0.0);
+                vars.put(step.getVarName().toLowerCase(), val);
+            }
+        });
+    }
+
+    private static void spawnParticleShape(World world, Particle particle, Location loc, String shape, double radius, double height, int count, double speed) {
+        switch (shape) {
+            case "CIRCLE":
+            case "RING":
+                for (int i = 0; i < count; i++) {
+                    double angle = (2.0 * Math.PI * i) / count;
+                    world.spawnParticle(particle, loc.clone().add(Math.cos(angle) * radius, 0.0, Math.sin(angle) * radius), 1, 0.0, 0.0, 0.0, speed);
+                }
+                break;
+            case "SPHERE":
+                double goldenAngle = Math.PI * (3.0 - Math.sqrt(5.0));
+                for (int i = 0; i < count; i++) {
+                    double y = 1.0 - (i / (double) Math.max(1, count - 1)) * 2.0;
+                    double r = Math.sqrt(Math.max(0.0, 1.0 - y * y));
+                    double theta = goldenAngle * i;
+                    world.spawnParticle(particle, loc.clone().add(Math.cos(theta) * r * radius, y * radius, Math.sin(theta) * r * radius), 1, 0.0, 0.0, 0.0, speed);
+                }
+                break;
+            case "HELIX":
+            case "SPIRAL":
+                for (int i = 0; i < count; i++) {
+                    double t = i / (double) count;
+                    double angle = t * Math.PI * 4.0;
+                    double r = "SPIRAL".equals(shape) ? radius * t : radius;
+                    world.spawnParticle(particle, loc.clone().add(Math.cos(angle) * r, t * height, Math.sin(angle) * r), 1, 0.0, 0.0, 0.0, speed);
+                }
+                break;
+            case "COLUMN":
+            case "LINE":
+                for (int i = 0; i < count; i++) {
+                    double t = i / (double) Math.max(1, count - 1);
+                    world.spawnParticle(particle, loc.clone().add(0.0, t * height, 0.0), 1, 0.0, 0.0, 0.0, speed);
+                }
+                break;
+            case "CONE":
+            case "TORNADO":
+                for (int i = 0; i < count; i++) {
+                    double t = i / (double) count;
+                    double r = "CONE".equals(shape) ? radius * (1.0 - t) : radius * t;
+                    double angle = t * Math.PI * 6.0;
+                    world.spawnParticle(particle, loc.clone().add(Math.cos(angle) * r, t * height, Math.sin(angle) * r), 1, 0.0, 0.0, 0.0, speed);
+                }
+                break;
+            case "WAVE":
+                for (int i = 0; i < count; i++) {
+                    double t = i / (double) Math.max(1, count - 1);
+                    double x = (t - 0.5) * radius * 2.0;
+                    double y = Math.sin(t * Math.PI * 2.0) * (height * 0.25);
+                    world.spawnParticle(particle, loc.clone().add(x, y, 0.0), 1, 0.0, 0.0, 0.0, speed);
+                }
+                break;
+            case "HEART":
+                for (int i = 0; i < count; i++) {
+                    double t = (2.0 * Math.PI * i) / count;
+                    double x = 16.0 * Math.pow(Math.sin(t), 3) * (radius / 16.0);
+                    double y = (13.0 * Math.cos(t) - 5.0 * Math.cos(2 * t) - 2.0 * Math.cos(3 * t) - Math.cos(4 * t)) * (radius / 16.0);
+                    world.spawnParticle(particle, loc.clone().add(x, y, 0.0), 1, 0.0, 0.0, 0.0, speed);
+                }
+                break;
+            case "ARC":
+                for (int i = 0; i < count; i++) {
+                    double angle = (Math.PI * i) / Math.max(1, count - 1);
+                    world.spawnParticle(particle, loc.clone().add(Math.cos(angle) * radius, Math.sin(angle) * radius, 0.0), 1, 0.0, 0.0, 0.0, speed);
+                }
+                break;
+            case "STAR":
+                for (int i = 0; i < count; i++) {
+                    double angle = (2.0 * Math.PI * i) / count;
+                    double r = (i % 2 == 0) ? radius : radius * 0.45;
+                    world.spawnParticle(particle, loc.clone().add(Math.cos(angle) * r, 0.0, Math.sin(angle) * r), 1, 0.0, 0.0, 0.0, speed);
+                }
+                break;
+            case "SQUARE":
+                spawnPolygon(world, particle, loc, radius, count, 4, speed);
+                break;
+            case "TRIANGLE":
+                spawnPolygon(world, particle, loc, radius, count, 3, speed);
+                break;
+            default:
+                world.spawnParticle(particle, loc, count, 0.0, 0.0, 0.0, speed);
+                break;
+        }
+    }
+
+    private static void spawnPolygon(World world, Particle particle, Location loc, double radius, int count, int sides, double speed) {
+        int perSide = Math.max(1, count / sides);
+        for (int s = 0; s < sides; s++) {
+            double a1 = (2.0 * Math.PI * s) / sides;
+            double a2 = (2.0 * Math.PI * (s + 1)) / sides;
+            double x1 = Math.cos(a1) * radius;
+            double z1 = Math.sin(a1) * radius;
+            double x2 = Math.cos(a2) * radius;
+            double z2 = Math.sin(a2) * radius;
+            for (int i = 0; i < perSide; i++) {
+                double t = i / (double) perSide;
+                world.spawnParticle(particle, loc.clone().add(x1 + (x2 - x1) * t, 0.0, z1 + (z2 - z1) * t), 1, 0.0, 0.0, 0.0, speed);
+            }
+        }
     }
 
     private static Color parseColor(String value) {
