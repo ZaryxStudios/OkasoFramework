@@ -13,6 +13,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class OkasoScriptManager {
@@ -59,6 +60,29 @@ public class OkasoScriptManager {
 
     public AnimationScript getDecorationScript(String id) {
         return id == null ? null : decorationScripts.get(id.toUpperCase());
+    }
+
+    public Set<String> getOpeningScriptIds() {
+        return Collections.unmodifiableSet(openingScripts.keySet());
+    }
+
+    public Set<String> getDecorationScriptIds() {
+        return Collections.unmodifiableSet(decorationScripts.keySet());
+    }
+
+    public void reload(File directory, OkasoAnimationRegistry animationRegistry, DecorationManager decorationManager) {
+        for (String id : openingScripts.keySet()) {
+            if (animationRegistry != null) {
+                animationRegistry.unregister(id);
+            }
+        }
+        for (String id : decorationScripts.keySet()) {
+            if (decorationManager != null) {
+                decorationManager.unregisterEffect(id);
+            }
+        }
+        clear();
+        loadDirectory(directory, animationRegistry, decorationManager);
     }
 
     public void clear() {
@@ -142,6 +166,8 @@ public class OkasoScriptManager {
         step.setRollExpr(getString(map, "roll", "0"));
         step.setSmall(getBoolean(map, "small", false));
         step.setGlowing(getBoolean(map, "glowing", false));
+        step.setVarName(getString(map, "var-name", null));
+        step.setVarValueExpr(getString(map, "var-value", "0"));
         return step;
     }
 
