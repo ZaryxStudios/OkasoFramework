@@ -168,6 +168,9 @@ public class OkasoScriptManager {
         step.setGlowing(getBoolean(map, "glowing", false));
         step.setVarName(getString(map, "var-name", null));
         step.setVarValueExpr(getString(map, "var-value", "0"));
+        step.setVelocityXExpr(getString(map, "velocity-x", "0"));
+        step.setVelocityYExpr(getString(map, "velocity-y", "0"));
+        step.setVelocityZExpr(getString(map, "velocity-z", "0"));
         return step;
     }
 
