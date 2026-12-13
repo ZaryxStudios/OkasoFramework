@@ -9,6 +9,7 @@ import org.bukkit.inventory.ItemStack;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 
 public class Model3DManager {
@@ -41,7 +42,7 @@ public class Model3DManager {
             for (PersistentModel model : persistentModels.values()) {
                 model.tick(tick);
             }
-        }, 0L, 50L);
+        }, 0L, 50L, TimeUnit.MILLISECONDS);
     }
 
     public void stop() {
