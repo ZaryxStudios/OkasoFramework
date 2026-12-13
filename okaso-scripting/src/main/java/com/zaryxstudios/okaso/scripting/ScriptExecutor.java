@@ -2,8 +2,8 @@ package com.zaryxstudios.okaso.scripting;
 
 import com.zaryxstudios.okaso.animation.model3d.Model3DHandle;
 import com.zaryxstudios.okaso.animation.model3d.Model3DManager;
-import com.zaryxstudios.okaso.common.hologram.Hologram;
 import com.zaryxstudios.okaso.common.hologram.HologramManager;
+import com.zaryxstudios.okaso.common.hologram.OkasoHologram;
 import com.zaryxstudios.okaso.common.particle.ParticleManager;
 import com.zaryxstudios.okaso.common.task.TaskScheduler;
 import com.zaryxstudios.okaso.particle.ParticleBuilder;
@@ -239,9 +239,15 @@ public final class ScriptExecutor {
                 lines.add(formatVariables(context, line, player, vars));
             }
             String holoId = "script_" + UUID.randomUUID();
-            Hologram hologram = hm.create(holoId, loc, lines);
-            if (hologram != null && scheduler != null && step.getDurationTicks() > 0) {
-                scheduler.runLater(() -> hm.delete(holoId), step.getDurationTicks() * 50L, TimeUnit.MILLISECONDS);
+            OkasoHologram hologram = hm.createHologram(holoId);
+            if (hologram != null) {
+                for (String line : lines) {
+                    hologram.addLine(line);
+                }
+                hologram.spawn(loc);
+                if (scheduler != null && step.getDurationTicks() > 0) {
+                    scheduler.runLater(() -> hm.removeHologram(holoId), step.getDurationTicks() * 50L, TimeUnit.MILLISECONDS);
+                }
             }
         });
 
