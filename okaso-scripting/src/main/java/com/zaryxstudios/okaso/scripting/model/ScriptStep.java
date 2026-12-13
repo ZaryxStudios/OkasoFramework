@@ -47,4 +47,7 @@ public class ScriptStep {
     private boolean glowing = false;
     private String varName = null;
     private String varValueExpr = "0";
+    private String velocityXExpr = "0";
+    private String velocityYExpr = "0";
+    private String velocityZExpr = "0";
 }
