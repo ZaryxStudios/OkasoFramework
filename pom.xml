@@ -109,6 +109,16 @@
             </dependency>
             <dependency>
                 <groupId>com.zaryxstudios.okaso</groupId>
+                <artifactId>okaso-animation</artifactId>
+                <version>${okaso.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.zaryxstudios.okaso</groupId>
+                <artifactId>okaso-scripting</artifactId>
+                <version>${okaso.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.zaryxstudios.okaso</groupId>
                 <artifactId>okaso-nbt</artifactId>
                 <version>${okaso.version}</version>
             </dependency>
@@ -324,6 +334,8 @@
         <module>okaso-scoreboard</module>
         <module>okaso-tablist</module>
         <module>okaso-particle</module>
+        <module>okaso-animation</module>
+        <module>okaso-scripting</module>
         <module>okaso-nbt</module>
         <module>okaso-permission</module>
         <module>okaso-metrics</module>
