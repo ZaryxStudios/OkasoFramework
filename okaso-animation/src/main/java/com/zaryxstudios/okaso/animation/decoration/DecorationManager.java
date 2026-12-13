@@ -7,6 +7,7 @@ import org.bukkit.World;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 
 public class DecorationManager {
@@ -61,7 +62,7 @@ public class DecorationManager {
                     effect.render(loc, tick);
                 }
             }
-        }, 0L, intervalMs);
+        }, 0L, intervalMs, TimeUnit.MILLISECONDS);
     }
 
     public void stop() {
