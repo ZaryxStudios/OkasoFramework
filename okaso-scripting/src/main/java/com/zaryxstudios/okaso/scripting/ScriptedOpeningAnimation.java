@@ -10,6 +10,7 @@ import org.bukkit.entity.Player;
 
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class ScriptedOpeningAnimation implements OkasoAnimation<Void> {
@@ -56,6 +57,6 @@ public class ScriptedOpeningAnimation implements OkasoAnimation<Void> {
                     ScriptExecutor.executeStep(context, sessionId, player, location, step, vars);
                 }
             }
-        }, 0L, interval);
+        }, 0L, interval, TimeUnit.MILLISECONDS);
     }
 }
