@@ -1,6 +1,13 @@
 package com.zaryxstudios.okaso.bukkit;
 
+import com.zaryxstudios.okaso.animation.DefaultOkasoAnimationRegistry;
+import com.zaryxstudios.okaso.animation.OkasoAnimationRegistry;
+import com.zaryxstudios.okaso.animation.decoration.DecorationManager;
+import com.zaryxstudios.okaso.animation.model3d.Model3DManager;
 import com.zaryxstudios.okaso.command.CommandRegistryImpl;
+import com.zaryxstudios.okaso.scripting.OkasoScriptContext;
+import com.zaryxstudios.okaso.scripting.OkasoScriptManager;
+import org.bukkit.ChatColor;
 import com.zaryxstudios.okaso.common.OkasoAPI;
 import com.zaryxstudios.okaso.common.config.OkasoConfigurationProvider;
 import com.zaryxstudios.okaso.common.entity.EntityService;
@@ -93,6 +100,14 @@ public class OkasoBukkitPlugin extends JavaPlugin implements OkasoPlugin {
             if (holograms != null) {
                 holograms.removeAll();
             }
+            DecorationManager decorations = api.getServiceRegistry().get(DecorationManager.class);
+            if (decorations != null) {
+                decorations.stop();
+            }
+            Model3DManager model3d = api.getServiceRegistry().get(Model3DManager.class);
+            if (model3d != null) {
+                model3d.stop();
+            }
             if (storageManager != null) {
                 storageManager.close();
             }
@@ -134,6 +149,49 @@ public class OkasoBukkitPlugin extends JavaPlugin implements OkasoPlugin {
         reg.register(HologramManager.class, new OkasoBukkitHologramManager());
 
         reg.register(ParticleManager.class, new OkasoBukkitParticleManager());
+
+        TaskScheduler scheduler = reg.get(TaskScheduler.class);
+        ParticleManager particleManager = reg.get(ParticleManager.class);
+        HologramManager hologramManager = reg.get(HologramManager.class);
+
+        Model3DManager model3DManager = new Model3DManager();
+        model3DManager.start(scheduler);
+        reg.register(Model3DManager.class, model3DManager);
+
+        DecorationManager decorationManager = new DecorationManager();
+        decorationManager.start(scheduler, 50L);
+        reg.register(DecorationManager.class, decorationManager);
+
+        reg.register(OkasoAnimationRegistry.class, new DefaultOkasoAnimationRegistry());
+
+        OkasoScriptContext scriptContext = new OkasoScriptContext() {
+            @Override
+            public TaskScheduler getTaskScheduler() {
+                return scheduler;
+            }
+
+            @Override
+            public ParticleManager getParticleManager() {
+                return particleManager;
+            }
+
+            @Override
+            public HologramManager getHologramManager() {
+                return hologramManager;
+            }
+
+            @Override
+            public Model3DManager getModel3DManager() {
+                return model3DManager;
+            }
+
+            @Override
+            public String colorize(String text) {
+                return text == null ? "" : ChatColor.translateAlternateColorCodes('&', text);
+            }
+        };
+        reg.register(OkasoScriptContext.class, scriptContext);
+        reg.register(OkasoScriptManager.class, new OkasoScriptManager(scriptContext));
 
         reg.register(MetricsRegistry.class, new SimpleMetricsRegistry());
 
