@@ -45,4 +45,6 @@ public class ScriptStep {
     private String rollExpr = "0";
     private boolean small = false;
     private boolean glowing = false;
+    private String varName = null;
+    private String varValueExpr = "0";
 }
