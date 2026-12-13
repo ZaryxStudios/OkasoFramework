@@ -32,6 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 
 public final class ScriptExecutor {
@@ -358,6 +359,60 @@ public final class ScriptExecutor {
             if (vars != null && step.getVarName() != null && !step.getVarName().isEmpty()) {
                 double val = ScriptExpressionEvaluator.evaluate(step.getVarValueExpr(), vars, 0.0);
                 vars.put(step.getVarName().toLowerCase(), val);
+            }
+        });
+
+        registerAction("VELOCITY", (context, sessionId, player, center, step, vars) -> {
+            if (player != null) {
+                double vx = ScriptExpressionEvaluator.evaluate(step.getVelocityXExpr(), vars, 0.0);
+                double vy = ScriptExpressionEvaluator.evaluate(step.getVelocityYExpr(), vars, 0.0);
+                double vz = ScriptExpressionEvaluator.evaluate(step.getVelocityZExpr(), vars, 0.0);
+                player.setVelocity(new org.bukkit.util.Vector(vx, vy, vz));
+            }
+        });
+
+        registerAction("TELEPORT", (context, sessionId, player, center, step, vars) -> {
+            if (player != null && center != null) {
+                Location target = resolveLocation(center, step, vars);
+                float yaw = (float) ScriptExpressionEvaluator.evaluate(step.getYawExpr(), vars, player.getLocation().getYaw());
+                float pitch = (float) ScriptExpressionEvaluator.evaluate(step.getPitchModelExpr(), vars, player.getLocation().getPitch());
+                target.setYaw(yaw);
+                target.setPitch(pitch);
+                player.teleport(target);
+            }
+        });
+
+        registerAction("PARTICLE_LINE", (context, sessionId, player, center, step, vars) -> {
+            if (center == null || center.getWorld() == null) {
+                return;
+            }
+            Particle particle;
+            try {
+                particle = Particle.valueOf(step.getParticle().toUpperCase());
+            } catch (Throwable e) {
+                particle = Particle.END_ROD;
+            }
+            Location end = resolveLocation(center, step, vars);
+            int count = Math.max(2, step.getCount());
+            double dx = end.getX() - center.getX();
+            double dy = end.getY() - center.getY();
+            double dz = end.getZ() - center.getZ();
+            for (int i = 0; i < count; i++) {
+                double t = i / (double) (count - 1);
+                Location point = center.clone().add(dx * t, dy * t, dz * t);
+                center.getWorld().spawnParticle(particle, point, 1, 0.0, 0.0, 0.0, step.getSpeed());
+            }
+        });
+
+        registerAction("CAMERA_SHAKE", (context, sessionId, player, center, step, vars) -> {
+            if (player != null) {
+                double intensity = ScriptExpressionEvaluator.evaluate(step.getScaleExpr(), vars, 1.0);
+                Location loc = player.getLocation().clone();
+                float yawJitter = (float) ((ThreadLocalRandom.current().nextDouble() - 0.5) * 2.0 * intensity);
+                float pitchJitter = (float) ((ThreadLocalRandom.current().nextDouble() - 0.5) * 2.0 * intensity);
+                loc.setYaw(loc.getYaw() + yawJitter);
+                loc.setPitch(Math.max(-90.0f, Math.min(90.0f, loc.getPitch() + pitchJitter)));
+                player.teleport(loc);
             }
         });
     }
