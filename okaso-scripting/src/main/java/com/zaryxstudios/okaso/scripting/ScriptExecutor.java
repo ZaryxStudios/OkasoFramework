@@ -6,8 +6,6 @@ import com.zaryxstudios.okaso.common.hologram.HologramManager;
 import com.zaryxstudios.okaso.common.hologram.OkasoHologram;
 import com.zaryxstudios.okaso.common.particle.ParticleManager;
 import com.zaryxstudios.okaso.common.task.TaskScheduler;
-import com.zaryxstudios.okaso.particle.ParticleBuilder;
-import com.zaryxstudios.okaso.particle.ParticleShape;
 import com.zaryxstudios.okaso.scripting.model.ScriptExpressionEvaluator;
 import com.zaryxstudios.okaso.scripting.model.ScriptStep;
 import net.md_5.bungee.api.ChatMessageType;
@@ -125,8 +123,7 @@ public final class ScriptExecutor {
 
     private static void registerDefaultActions() {
         registerAction("PARTICLE", (context, sessionId, player, center, step, vars) -> {
-            ParticleManager pm = context.getParticleManager();
-            if (pm == null || center == null) {
+            if (center == null || center.getWorld() == null) {
                 return;
             }
             Particle particle;
@@ -135,22 +132,19 @@ public final class ScriptExecutor {
             } catch (Throwable e) {
                 particle = Particle.END_ROD;
             }
-            ParticleShape shape;
-            try {
-                shape = ParticleShape.valueOf(step.getShape().toUpperCase());
-            } catch (Throwable e) {
-                shape = ParticleShape.POINT;
-            }
-            double radius = ScriptExpressionEvaluator.evaluate(step.getRadiusExpr(), vars, 1.0);
-            double height = ScriptExpressionEvaluator.evaluate(step.getHeightExpr(), vars, 2.0);
             Location loc = resolveLocation(center, step, vars);
-            ParticleBuilder.create(particle)
-                    .shape(shape)
-                    .radius(radius)
-                    .height(height)
-                    .count(step.getCount())
-                    .speed(step.getSpeed())
-                    .play(pm, loc);
+            String shape = step.getShape() != null ? step.getShape().toUpperCase() : "POINT";
+            if ("CIRCLE".equals(shape) || "RING".equals(shape)) {
+                double radius = ScriptExpressionEvaluator.evaluate(step.getRadiusExpr(), vars, 1.0);
+                int count = Math.max(1, step.getCount());
+                for (int i = 0; i < count; i++) {
+                    double angle = (2.0 * Math.PI * i) / count;
+                    Location point = loc.clone().add(Math.cos(angle) * radius, 0.0, Math.sin(angle) * radius);
+                    center.getWorld().spawnParticle(particle, point, 1, 0.0, 0.0, 0.0, step.getSpeed());
+                }
+            } else {
+                center.getWorld().spawnParticle(particle, loc, step.getCount(), 0.0, 0.0, 0.0, step.getSpeed());
+            }
         });
 
         registerAction("SOUND", (context, sessionId, player, center, step, vars) -> {
@@ -241,10 +235,9 @@ public final class ScriptExecutor {
             String holoId = "script_" + UUID.randomUUID();
             OkasoHologram hologram = hm.createHologram(holoId);
             if (hologram != null) {
-                for (String line : lines) {
-                    hologram.addLine(line);
-                }
-                hologram.spawn(loc);
+                hologram.setTextLines(lines);
+                hologram.setLocation(loc);
+                hologram.start();
                 if (scheduler != null && step.getDurationTicks() > 0) {
                     scheduler.runLater(() -> hm.removeHologram(holoId), step.getDurationTicks() * 50L, TimeUnit.MILLISECONDS);
                 }
