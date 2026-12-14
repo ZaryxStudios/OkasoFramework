@@ -93,7 +93,10 @@ public final class ScriptExecutor {
         String actionKey = step.getAction() != null ? step.getAction().toUpperCase() : "PARTICLE";
         ScriptAction action = ACTIONS.get(actionKey);
         if (action != null) {
-            action.execute(context, sessionId, player, center, step, vars);
+            try {
+                action.execute(context, sessionId, player, center, step, vars);
+            } catch (Throwable ignored) {
+            }
         }
     }
 
