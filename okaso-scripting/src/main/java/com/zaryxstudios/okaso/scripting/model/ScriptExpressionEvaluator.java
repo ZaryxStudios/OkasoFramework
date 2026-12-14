@@ -11,11 +11,19 @@ public final class ScriptExpressionEvaluator {
     }
 
     public static double evaluate(String expr, Map<String, Double> vars, double defaultValue) {
-        if (expr == null || expr.trim().isEmpty()) {
+        if (expr == null) {
+            return defaultValue;
+        }
+        String trimmed = expr.trim();
+        if (trimmed.isEmpty()) {
             return defaultValue;
         }
         try {
-            return new Parser(expr, vars).parse();
+            return Double.parseDouble(trimmed);
+        } catch (NumberFormatException ignored) {
+        }
+        try {
+            return new Parser(trimmed, vars).parse();
         } catch (RuntimeException e) {
             return defaultValue;
         }
@@ -258,6 +266,14 @@ public final class ScriptExpressionEvaluator {
                     double t = Math.abs(denom) < 1e-12 ? 0.0 : Math.max(0.0, Math.min(1.0, (a2 - a0) / denom));
                     return t * t * (3.0 - 2.0 * t);
                 default:
+                    ScriptFunction custom = ScriptFunctionRegistry.get(name);
+                    if (custom != null) {
+                        double[] arr = new double[args.size()];
+                        for (int i = 0; i < args.size(); i++) {
+                            arr[i] = args.get(i);
+                        }
+                        return custom.apply(arr);
+                    }
                     return 0.0;
             }
         }
