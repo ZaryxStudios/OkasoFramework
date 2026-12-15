@@ -25,6 +25,9 @@ public class Model3DHandle {
     private static Constructor<?> vector3fConstructor;
     private static Class<?> quaternionfClass;
     private static Method rotateYXZMethod;
+    private static Class<?> billboardClass;
+    private static Method setBillboardMethod;
+    private static Method setViewRangeMethod;
 
     static {
         boolean supported = false;
@@ -40,6 +43,9 @@ public class Model3DHandle {
                     vector3fClass, quaternionfClass, vector3fClass, quaternionfClass
             );
             rotateYXZMethod = quaternionfClass.getMethod("rotateYXZ", float.class, float.class, float.class);
+            billboardClass = Class.forName("org.bukkit.entity.Display$Billboard");
+            setBillboardMethod = itemDisplayClass.getMethod("setBillboard", billboardClass);
+            setViewRangeMethod = itemDisplayClass.getMethod("setViewRange", float.class);
             supported = true;
         } catch (Throwable ignored) {
         }
@@ -154,6 +160,28 @@ public class Model3DHandle {
         if (entity != null && entity.isValid()) {
             entity.setCustomName(name);
             entity.setCustomNameVisible(name != null && !name.isEmpty());
+        }
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public void setBillboard(String mode) {
+        if (!usingItemDisplay || entity == null || !entity.isValid() || mode == null || setBillboardMethod == null) {
+            return;
+        }
+        try {
+            Object enumVal = Enum.valueOf((Class<Enum>) billboardClass, mode.toUpperCase());
+            setBillboardMethod.invoke(entity, enumVal);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    public void setViewRange(float range) {
+        if (!usingItemDisplay || entity == null || !entity.isValid() || setViewRangeMethod == null) {
+            return;
+        }
+        try {
+            setViewRangeMethod.invoke(entity, range);
+        } catch (Throwable ignored) {
         }
     }
 
