@@ -418,6 +418,34 @@ public final class ScriptExecutor {
                 player.teleport(loc);
             }
         });
+
+        registerAction("EXPLOSION", (context, sessionId, player, center, step, vars) -> {
+            if (center == null || center.getWorld() == null) {
+                return;
+            }
+            Location loc = resolveLocation(center, step, vars);
+            center.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, loc, Math.max(1, step.getCount()), 0.2, 0.2, 0.2, 0.0);
+            float volume = (float) ScriptExpressionEvaluator.evaluate(step.getVolumeExpr(), vars, 1.0);
+            float pitch = (float) ScriptExpressionEvaluator.evaluate(step.getPitchExpr(), vars, 1.0);
+            center.getWorld().playSound(loc, Sound.ENTITY_GENERIC_EXPLODE, volume, pitch);
+        });
+
+        registerAction("BOSSBAR", (context, sessionId, player, center, step, vars) -> {
+            if (player == null || step.getMessage() == null) {
+                return;
+            }
+            String title = formatVariables(context, step.getMessage(), player, vars);
+            double progress = vars != null && vars.containsKey("progress")
+                    ? Math.max(0.0, Math.min(1.0, vars.get("progress")))
+                    : 1.0;
+            org.bukkit.boss.BossBar bar = Bukkit.createBossBar(title, org.bukkit.boss.BarColor.PURPLE, org.bukkit.boss.BarStyle.SOLID);
+            bar.setProgress(progress);
+            bar.addPlayer(player);
+            TaskScheduler scheduler = context.getTaskScheduler();
+            if (scheduler != null && step.getDurationTicks() > 0) {
+                scheduler.runLater(bar::removeAll, step.getDurationTicks() * 50L, TimeUnit.MILLISECONDS);
+            }
+        });
     }
 
     private static void spawnParticleShape(World world, Particle particle, Location loc, String shape, double radius, double height, int count, double speed) {
