@@ -5,7 +5,9 @@ import com.zaryxstudios.okaso.common.task.TaskScheduler;
 import org.bukkit.Location;
 import org.bukkit.World;
 
+import java.util.Collections;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
@@ -43,6 +45,14 @@ public class DecorationManager {
         if (key != null) {
             anchors.remove(key);
         }
+    }
+
+    public int getAnchorCount() {
+        return anchors.size();
+    }
+
+    public Set<String> getRegisteredEffectIds() {
+        return Collections.unmodifiableSet(effects.keySet());
     }
 
     public void start(TaskScheduler scheduler, long intervalMs) {
