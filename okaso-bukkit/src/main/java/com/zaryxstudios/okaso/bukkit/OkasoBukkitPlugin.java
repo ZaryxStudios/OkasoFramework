@@ -1,5 +1,6 @@
 package com.zaryxstudios.okaso.bukkit;
 
+import com.zaryxstudios.okaso.animation.AnimationPlayer;
 import com.zaryxstudios.okaso.animation.AnimationSessionListener;
 import com.zaryxstudios.okaso.animation.AnimationSessionManager;
 import com.zaryxstudios.okaso.animation.DefaultOkasoAnimationRegistry;
@@ -9,6 +10,8 @@ import com.zaryxstudios.okaso.animation.builtin.HelixRiseAnimation;
 import com.zaryxstudios.okaso.animation.builtin.Model3DOrbitAnimation;
 import com.zaryxstudios.okaso.animation.builtin.Model3DPhoenixAnimation;
 import com.zaryxstudios.okaso.animation.decoration.DecorationManager;
+import com.zaryxstudios.okaso.animation.decoration.HaloRingDecoration;
+import com.zaryxstudios.okaso.animation.decoration.HelixAuraDecoration;
 import com.zaryxstudios.okaso.animation.model3d.Model3DManager;
 import com.zaryxstudios.okaso.command.CommandRegistryImpl;
 import com.zaryxstudios.okaso.scripting.OkasoScriptContext;
@@ -165,6 +168,8 @@ public class OkasoBukkitPlugin extends JavaPlugin implements OkasoPlugin {
         reg.register(Model3DManager.class, model3DManager);
 
         DecorationManager decorationManager = new DecorationManager();
+        decorationManager.registerEffect("HALO_RING", new HaloRingDecoration());
+        decorationManager.registerEffect("HELIX_AURA", new HelixAuraDecoration());
         decorationManager.start(scheduler, 50L);
         reg.register(DecorationManager.class, decorationManager);
 
@@ -177,6 +182,7 @@ public class OkasoBukkitPlugin extends JavaPlugin implements OkasoPlugin {
 
         AnimationSessionManager sessionManager = new AnimationSessionManager();
         reg.register(AnimationSessionManager.class, sessionManager);
+        reg.register(AnimationPlayer.class, new AnimationPlayer(animationRegistry, sessionManager));
         getServer().getPluginManager().registerEvents(new AnimationSessionListener(sessionManager, model3DManager), this);
 
         OkasoScriptContext scriptContext = new OkasoScriptContext() {
