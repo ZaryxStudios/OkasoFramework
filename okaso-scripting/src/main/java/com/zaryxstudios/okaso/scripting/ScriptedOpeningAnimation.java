@@ -23,6 +23,10 @@ public class ScriptedOpeningAnimation implements OkasoAnimation<Void> {
         this.script = script;
     }
 
+    public AnimationScript getScript() {
+        return script;
+    }
+
     @Override
     public void play(Player player, Location location, Void payload, Runnable onComplete) {
         TaskScheduler scheduler = context.getTaskScheduler();
