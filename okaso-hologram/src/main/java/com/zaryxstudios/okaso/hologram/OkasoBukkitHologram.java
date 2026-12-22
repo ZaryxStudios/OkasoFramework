@@ -239,13 +239,13 @@ public class OkasoBukkitHologram implements OkasoHologram {
         }
 
     public void moveUp(double amount) {
-        if (amount > 0) {
+        if (amount > 0 && location != null && location.getWorld() != null) {
             setLocation(location.clone().add(0, amount, 0));
         }
     }
 
     public void moveDown(double amount) {
-        if (amount > 0) {
+        if (amount > 0 && location != null && location.getWorld() != null) {
             setLocation(location.clone().subtract(0, amount, 0));
         }
     }
