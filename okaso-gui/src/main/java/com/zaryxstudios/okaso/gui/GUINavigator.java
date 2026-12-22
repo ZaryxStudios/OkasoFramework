@@ -81,14 +81,14 @@ public class GUINavigator {
         UUID uuid = player.getUniqueId();
         Deque<String> history = playerHistory.get(uuid);
         if (history == null || history.isEmpty()) return false;
+        String previousId = history.pop();
+        GUI gui = guiRegistry.get(previousId);
+        if (gui == null) return false;
         String current = playerCurrent.get(uuid);
         if (current != null) {
             Deque<String> forward = playerForward.computeIfAbsent(uuid, k -> new ArrayDeque<>());
             forward.push(current);
         }
-        String previousId = history.pop();
-        GUI gui = guiRegistry.get(previousId);
-        if (gui == null) return false;
         playerCurrent.put(uuid, previousId);
         gui.open(player);
         if (onNavigate != null) {
@@ -102,14 +102,14 @@ public class GUINavigator {
         UUID uuid = player.getUniqueId();
         Deque<String> forward = playerForward.get(uuid);
         if (forward == null || forward.isEmpty()) return false;
+        String nextId = forward.pop();
+        GUI gui = guiRegistry.get(nextId);
+        if (gui == null) return false;
         String current = playerCurrent.get(uuid);
         if (current != null) {
             Deque<String> history = playerHistory.computeIfAbsent(uuid, k -> new ArrayDeque<>());
             history.push(current);
         }
-        String nextId = forward.pop();
-        GUI gui = guiRegistry.get(nextId);
-        if (gui == null) return false;
         playerCurrent.put(uuid, nextId);
         gui.open(player);
         if (onNavigate != null) {
