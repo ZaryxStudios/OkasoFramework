@@ -102,7 +102,7 @@ public class DisplayRenderer implements HologramRenderer {
             invokeIfAvailable(SET_VIEW_RANGE, entity, viewRange);
             if (SET_ALIGNMENT != null) {
                 try {
-                    Object align = Enum.valueOf((Class<? extends Enum>) SET_ALIGNMENT.getParameterTypes()[0], alignment);
+                    Object align = Enum.valueOf((Class<? extends Enum>) SET_ALIGNMENT.getParameterTypes()[0], alignment.toUpperCase());
                     SET_ALIGNMENT.invoke(entity, align);
                 } catch (Exception ignored) {
                 }
