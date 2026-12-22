@@ -4,8 +4,10 @@ import com.zaryxstudios.okaso.animation.OkasoAnimationRegistry;
 import com.zaryxstudios.okaso.animation.decoration.DecorationManager;
 import com.zaryxstudios.okaso.scripting.model.AnimationScript;
 import com.zaryxstudios.okaso.scripting.model.ScriptStep;
+import org.bukkit.Location;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -36,22 +38,35 @@ public class OkasoScriptManager {
         }
         for (File file : files) {
             AnimationScript script = parseScript(file);
-            if (script == null || script.getId() == null) {
-                continue;
+            registerCustomScript(script, animationRegistry, decorationManager);
+        }
+    }
+
+    public void registerCustomScript(AnimationScript script, OkasoAnimationRegistry animationRegistry, DecorationManager decorationManager) {
+        if (script == null || script.getId() == null) {
+            return;
+        }
+        String id = script.getId().toUpperCase();
+        if (script.getMode() == AnimationScript.Mode.DECORATION) {
+            decorationScripts.put(id, script);
+            if (decorationManager != null) {
+                decorationManager.registerEffect(id, new ScriptedDecorationEffect(context, script));
             }
-            String id = script.getId().toUpperCase();
-            if (script.getMode() == AnimationScript.Mode.DECORATION) {
-                decorationScripts.put(id, script);
-                if (decorationManager != null) {
-                    decorationManager.registerEffect(id, new ScriptedDecorationEffect(context, script));
-                }
-            } else {
-                openingScripts.put(id, script);
-                if (animationRegistry != null) {
-                    animationRegistry.register(id, new ScriptedOpeningAnimation(context, script));
-                }
+        } else {
+            openingScripts.put(id, script);
+            if (animationRegistry != null) {
+                animationRegistry.register(id, new ScriptedOpeningAnimation(context, script));
             }
         }
+    }
+
+    public boolean playOpening(String id, Player player, Location location, Runnable onComplete) {
+        AnimationScript script = getOpeningScript(id);
+        if (script == null) {
+            return false;
+        }
+        new ScriptedOpeningAnimation(context, script).play(player, location, null, onComplete);
+        return true;
     }
 
     public AnimationScript getOpeningScript(String id) {
