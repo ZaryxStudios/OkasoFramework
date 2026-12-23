@@ -303,6 +303,7 @@ public class OkasoBukkitHologram implements OkasoHologram {
                     spawnedEntities.set(index, newEntity);
                     return true;
                 }
+                spawnedEntities.remove(index);
             }
         }
         return false;
@@ -331,7 +332,7 @@ public class OkasoBukkitHologram implements OkasoHologram {
     }
 
     public boolean isPlayerInRange(Player player, double range) {
-        if (location == null || player == null) return false;
+        if (location == null || location.getWorld() == null || player == null || player.getWorld() == null || range < 0) return false;
         if (!location.getWorld().equals(player.getWorld())) return false;
         return location.distanceSquared(player.getLocation()) <= range * range;
     }
