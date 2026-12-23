@@ -137,18 +137,23 @@ public class OkasoBukkitScoreboardObjective implements OkasoScoreboardObjective 
         this.criteria = criteria != null ? criteria : "dummy";
     }
 
+    private static String objectiveName(Player player) {
+        return "okaso_" + player.getUniqueId().toString().replace("-", "").substring(0, 10);
+    }
+
     public Scoreboard createScoreboardFor(Player player) {
         Scoreboard board = createNewScoreboard();
+        String objName = objectiveName(player);
         Objective obj;
         if (REGISTER_OBJ_3ARG != null) {
             try {
-                obj = (Objective) REGISTER_OBJ_3ARG.invoke(board, "okaso_" + player.getUniqueId().toString().replace("-", ""), criteria, title);
+                obj = (Objective) REGISTER_OBJ_3ARG.invoke(board, objName, criteria, title);
             } catch (Exception e) {
-                obj = board.registerNewObjective("okaso_" + player.getUniqueId().toString().replace("-", ""), criteria);
+                obj = board.registerNewObjective(objName, criteria);
                 obj.setDisplayName(title);
             }
         } else {
-            obj = board.registerNewObjective("okaso_" + player.getUniqueId().toString().replace("-", ""), criteria);
+            obj = board.registerNewObjective(objName, criteria);
             obj.setDisplayName(title);
         }
         obj.setDisplaySlot(displaySlot);
@@ -179,9 +184,8 @@ public class OkasoBukkitScoreboardObjective implements OkasoScoreboardObjective 
     }
 
     public void updateScoreboard(Player player, Scoreboard board) {
-        Objective obj = board.getObjective("okaso_" + player.getUniqueId().toString().replace("-", ""));
+        Objective obj = board.getObjective(objectiveName(player));
         if (obj == null) {
-            // Try to find any objective with our pattern
             for (Objective o : board.getObjectives()) {
                 if (o.getName().startsWith("okaso_")) {
                     obj = o;
@@ -205,6 +209,7 @@ public class OkasoBukkitScoreboardObjective implements OkasoScoreboardObjective 
             }
 
             for (String entry : new ArrayList<>(team.getEntries())) {
+                board.resetScores(entry);
                 team.removeEntry(entry);
             }
 
