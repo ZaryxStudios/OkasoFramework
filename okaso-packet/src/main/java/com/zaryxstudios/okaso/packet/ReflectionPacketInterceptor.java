@@ -63,10 +63,16 @@ public class ReflectionPacketInterceptor implements PacketInterceptor {
         List<HandlerEntry> incoming = incomingHandlers.get(packetName);
         if (incoming != null) {
             removed = incoming.removeIf(entry -> entry.handler == handler) || removed;
+            if (incoming.isEmpty()) {
+                incomingHandlers.remove(packetName);
+            }
         }
         List<HandlerEntry> outgoing = outgoingHandlers.get(packetName);
         if (outgoing != null) {
             removed = outgoing.removeIf(entry -> entry.handler == handler) || removed;
+            if (outgoing.isEmpty()) {
+                outgoingHandlers.remove(packetName);
+            }
         }
         return removed;
     }
@@ -135,12 +141,25 @@ public class ReflectionPacketInterceptor implements PacketInterceptor {
     }
 
     public int removeHandlers(Predicate<PacketHandler> predicate) {
+        if (predicate == null) return 0;
         int count = 0;
-        for (List<HandlerEntry> list : incomingHandlers.values()) {
-            count += list.removeIf(entry -> predicate.test(entry.handler)) ? 1 : 0;
+        for (Map.Entry<String, List<HandlerEntry>> mapEntry : new ArrayList<>(incomingHandlers.entrySet())) {
+            List<HandlerEntry> list = mapEntry.getValue();
+            int before = list.size();
+            list.removeIf(entry -> predicate.test(entry.handler));
+            count += before - list.size();
+            if (list.isEmpty()) {
+                incomingHandlers.remove(mapEntry.getKey());
+            }
         }
-        for (List<HandlerEntry> list : outgoingHandlers.values()) {
-            count += list.removeIf(entry -> predicate.test(entry.handler)) ? 1 : 0;
+        for (Map.Entry<String, List<HandlerEntry>> mapEntry : new ArrayList<>(outgoingHandlers.entrySet())) {
+            List<HandlerEntry> list = mapEntry.getValue();
+            int before = list.size();
+            list.removeIf(entry -> predicate.test(entry.handler));
+            count += before - list.size();
+            if (list.isEmpty()) {
+                outgoingHandlers.remove(mapEntry.getKey());
+            }
         }
         return count;
     }
@@ -201,6 +220,7 @@ public class ReflectionPacketInterceptor implements PacketInterceptor {
 
     public static PacketHandler createFieldModifier(String fieldName, Object newValue) {
         return (player, packet) -> {
+            if (packet == null || newValue == null || fieldName == null) return packet;
             try {
                 Method setter = packet.getClass().getMethod("set" + capitalize(fieldName), newValue.getClass());
                 setter.invoke(packet, newValue);
@@ -212,6 +232,7 @@ public class ReflectionPacketInterceptor implements PacketInterceptor {
 
     public static PacketHandler createFieldReader(String fieldName, Consumer<Object> consumer) {
         return (player, packet) -> {
+            if (packet == null || consumer == null || fieldName == null) return packet;
             try {
                 Method getter = packet.getClass().getMethod("get" + capitalize(fieldName));
                 Object value = getter.invoke(packet);
@@ -261,6 +282,9 @@ public class ReflectionPacketInterceptor implements PacketInterceptor {
             if (packetClass != null) {
                 Class<?>[] argTypes = new Class<?>[args.length];
                 for (int i = 0; i < args.length; i++) {
+                    if (args[i] == null) {
+                        return null;
+                    }
                     argTypes[i] = args[i].getClass();
                 }
                 return packetClass.getConstructor(argTypes).newInstance(args);
