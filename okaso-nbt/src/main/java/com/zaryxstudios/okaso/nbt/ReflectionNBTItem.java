@@ -36,7 +36,7 @@ public class ReflectionNBTItem implements NBTItem {
         if (compound == null && nmsCopy != null) {
             try {
                 Class<?> nbtTagClass = getNmsClass("NBTTagCompound");
-                Object newTag = nbtTagClass.newInstance();
+                Object newTag = nbtTagClass.getDeclaredConstructor().newInstance();
                 setTag(nmsCopy, newTag);
                 compound = new ReflectionNBTCompound(newTag);
             } catch (Exception e) {
@@ -128,13 +128,14 @@ public class ReflectionNBTItem implements NBTItem {
     public NBTItem copy() {
         ItemStack copy = bukkitStack.clone();
         ReflectionNBTItem copied = new ReflectionNBTItem(copy);
-        NBTCompound src = getCompound();
-        NBTCompound dst = copied.getCompound();
-        if (src != null && dst != null) {
-            for (String key : src.getKeys()) {
-                if (src.hasKey(key)) {
-                    dst.setString(key, src.getString(key));
-                }
+        if (compound != null && copied.nmsCopy != null) {
+            try {
+                Method copyMethod = compound.getHandle().getClass().getMethod("copy");
+                Object clonedTag = copyMethod.invoke(compound.getHandle());
+                setTag(copied.nmsCopy, clonedTag);
+                copied.compound = new ReflectionNBTCompound(clonedTag);
+                return copied;
+            } catch (Exception ignored) {
             }
         }
         return copied;
