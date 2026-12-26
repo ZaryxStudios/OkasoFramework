@@ -60,7 +60,7 @@ public final class GUIPattern {
             boolean isBorder = row == 0 || row == rows - 1 || col == 0 || col == 8;
             if (!isBorder) continue;
             double fx = (double) col / 8;
-            double fy = rows == 0 ? 0 : (double) row / (rows - 1);
+            double fy = rows <= 1 ? 0 : (double) row / (rows - 1);
             double tl = (1.0 - fx) * (1.0 - fy);
             double tr = fx * (1.0 - fy);
             double bl = (1.0 - fx) * fy;
