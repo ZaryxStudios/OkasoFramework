@@ -26,7 +26,7 @@ public class OkasoBukkitNetworkManager implements NetworkManager, PluginMessageL
 
     @Override
     public void sendPluginMessage(Object player, String channel, byte[] data) {
-        if (player instanceof Player) {
+        if (player instanceof Player && channel != null && data != null) {
             registerOutgoingChannel(channel);
             ((Player) player).sendPluginMessage(plugin, channel, data);
         }
@@ -34,14 +34,14 @@ public class OkasoBukkitNetworkManager implements NetworkManager, PluginMessageL
 
     @Override
     public void registerIncomingChannel(String channel) {
-        if (incomingChannels.add(channel)) {
+        if (channel != null && incomingChannels.add(channel)) {
             messenger.registerIncomingPluginChannel(plugin, channel, this);
         }
     }
 
     @Override
     public void registerOutgoingChannel(String channel) {
-        if (outgoingChannels.add(channel)) {
+        if (channel != null && outgoingChannels.add(channel)) {
             messenger.registerOutgoingPluginChannel(plugin, channel);
         }
     }
@@ -52,7 +52,7 @@ public class OkasoBukkitNetworkManager implements NetworkManager, PluginMessageL
 
     @Override
     public boolean isChannelRegistered(String channel) {
-        return incomingChannels.contains(channel) || outgoingChannels.contains(channel);
+        return channel != null && (incomingChannels.contains(channel) || outgoingChannels.contains(channel));
     }
 
     @Override
