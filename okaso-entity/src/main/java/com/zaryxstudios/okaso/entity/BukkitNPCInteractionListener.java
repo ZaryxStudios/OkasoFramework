@@ -54,13 +54,14 @@ public class BukkitNPCInteractionListener implements Listener {
             if (!(npc instanceof PacketNPCHandle)) continue;
             Entity entity = ((PacketNPCHandle) npc).getEntity();
             if (entity == null || !entity.isValid()) continue;
+            if (player.getWorld() == null || !player.getWorld().equals(entity.getWorld())) continue;
 
-            double distance = player.getLocation().distance(entity.getLocation());
+            double distanceSq = player.getLocation().distanceSquared(entity.getLocation());
             Set<UUID> nearby = nearbyPlayers.computeIfAbsent(npc.getUniqueId(), k -> new HashSet<>());
 
-            if (distance <= 5.0 && nearby.add(playerUUID)) {
+            if (distanceSq <= 25.0 && nearby.add(playerUUID)) {
                 eventBus.publish(new NPCInteractionEvent(npc, player.getName(), NPCInteractionType.PLAYER_ENTER));
-            } else if (distance > 6.0 && nearby.remove(playerUUID)) {
+            } else if (distanceSq > 36.0 && nearby.remove(playerUUID)) {
                 eventBus.publish(new NPCInteractionEvent(npc, player.getName(), NPCInteractionType.PLAYER_EXIT));
             }
         }
