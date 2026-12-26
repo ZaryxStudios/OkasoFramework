@@ -61,6 +61,6 @@ public class BukkitNPCManager implements NPCManager {
 
     @Override
     public boolean contains(UUID uuid) {
-        return npcs.containsKey(uuid);
+        return uuid != null && npcs.containsKey(uuid);
     }
 }
