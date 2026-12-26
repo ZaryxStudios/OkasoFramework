@@ -36,6 +36,7 @@ public class ParticleTrail {
     public void start(Player player, String effectName, String particleType, long intervalTicks,
                       Color color, Color transitionColor, float size, Material material,
                       BlockData blockData, ItemStack itemStack) {
+        if (player == null) return;
         ParticleManager manager = OkasoAPI.service(ParticleManager.class);
         if (manager == null) return;
         manager.getOrCreateEffect(effectName, particleType);
@@ -53,6 +54,7 @@ public class ParticleTrail {
     }
 
     public void stop(Player player) {
+        if (player == null) return;
         activeTrails.remove(player.getUniqueId());
         if (activeTrails.isEmpty() && task != null) {
             task.cancel();
@@ -69,7 +71,7 @@ public class ParticleTrail {
     }
 
     public boolean isActive(Player player) {
-        return activeTrails.containsKey(player.getUniqueId());
+        return player != null && activeTrails.containsKey(player.getUniqueId());
     }
 
     public int getActiveCount() {
