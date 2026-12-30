@@ -82,6 +82,7 @@ public class ReflectionNBTCompound implements NBTCompound {
     @Override
     @SuppressWarnings("unchecked")
     public Set<String> getKeys() {
+        if (handle == null) return java.util.Collections.emptySet();
         try {
             Method getKeys = handle.getClass().getMethod("getKeys");
             return (Set<String>) getKeys.invoke(handle);
@@ -149,6 +150,7 @@ public class ReflectionNBTCompound implements NBTCompound {
 
     @Override
     public boolean hasKey(String key) {
+        if (handle == null || key == null) return false;
         try {
             Method hasKey = handle.getClass().getMethod("hasKey", String.class);
             return (boolean) hasKey.invoke(handle, key);
@@ -164,6 +166,7 @@ public class ReflectionNBTCompound implements NBTCompound {
 
     @Override
     public void remove(String key) {
+        if (handle == null || key == null) return;
         try {
             Method remove = handle.getClass().getMethod("remove", String.class);
             remove.invoke(handle, key);
