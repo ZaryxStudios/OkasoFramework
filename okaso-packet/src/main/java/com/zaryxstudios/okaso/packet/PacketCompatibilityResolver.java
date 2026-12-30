@@ -312,6 +312,10 @@ final class PacketCompatibilityResolver {
         return Optional.ofNullable(getNMSClassParticle(className));
     }
 
+    public static void clearCache() {
+        CLASS_CACHE.clear();
+    }
+
     public static Optional<Class<?>> getOptionalNMSClassSound(String className) {
         return Optional.ofNullable(getNMSClassSound(className));
     }
