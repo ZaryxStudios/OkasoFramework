@@ -490,16 +490,35 @@ public class ReflectionPacketInterceptor implements PacketInterceptor {
             Class<?> playerClass = player.getClass();
             Method getHandle = playerClass.getMethod("getHandle");
             Object nmsPlayer = getHandle.invoke(player);
+            if (nmsPlayer == null) return;
             Class<?> nmsPlayerClass = nmsPlayer.getClass();
-            Method connectionField = nmsPlayerClass.getMethod("getConnection");
-            Object connection = connectionField.invoke(nmsPlayer);
+            Method connectionMethod = nmsPlayerClass.getMethod("getConnection");
+            Object connection = connectionMethod.invoke(nmsPlayer);
+            if (connection == null) return;
             Class<?> packetClass = PacketCompatibilityResolver.getNMSClass("network.protocol.Packet");
             if (packetClass != null) {
-                Method sendPacket = connection.getClass().getMethod("sendPacket", packetClass);
-                sendPacket.invoke(connection, packet);
+                Method sendMethod;
+                try {
+                    sendMethod = connection.getClass().getMethod("sendPacket", packetClass);
+                } catch (NoSuchMethodException e) {
+                    sendMethod = connection.getClass().getMethod("send", packetClass);
+                }
+                sendMethod.invoke(connection, packet);
             }
         } catch (Exception ignored) {
         }
+    }
+
+    public static void sendPacketToPlayers(java.util.Collection<?> players, Object packet) {
+        if (players == null || packet == null) return;
+        for (Object player : players) {
+            sendPacket(player, packet);
+        }
+    }
+
+    public static void broadcastPacket(Object packet) {
+        if (packet == null) return;
+        sendPacketToPlayers(Bukkit.getOnlinePlayers(), packet);
     }
 
     public static void sendPackets(Object player, Object... packets) {
