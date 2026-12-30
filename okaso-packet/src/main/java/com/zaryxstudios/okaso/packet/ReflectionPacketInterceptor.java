@@ -503,6 +503,7 @@ public class ReflectionPacketInterceptor implements PacketInterceptor {
     }
 
     public static void sendPackets(Object player, Object... packets) {
+        if (packets == null) return;
         for (Object packet : packets) {
             sendPacket(player, packet);
         }
@@ -530,6 +531,7 @@ public class ReflectionPacketInterceptor implements PacketInterceptor {
     }
 
     public static void setField(Object object, String fieldName, Object value) {
+        if (object == null || fieldName == null) return;
         try {
             java.lang.reflect.Field field = object.getClass().getDeclaredField(fieldName);
             field.setAccessible(true);
@@ -539,6 +541,7 @@ public class ReflectionPacketInterceptor implements PacketInterceptor {
     }
 
     public static Object getField(Object object, String fieldName) {
+        if (object == null || fieldName == null) return null;
         try {
             java.lang.reflect.Field field = object.getClass().getDeclaredField(fieldName);
             field.setAccessible(true);
@@ -549,9 +552,11 @@ public class ReflectionPacketInterceptor implements PacketInterceptor {
     }
 
     public static void invokeMethod(Object object, String methodName, Object... args) {
+        if (object == null || methodName == null || args == null) return;
         try {
             Class<?>[] argTypes = new Class<?>[args.length];
             for (int i = 0; i < args.length; i++) {
+                if (args[i] == null) return;
                 argTypes[i] = args[i].getClass();
             }
             Method method = object.getClass().getMethod(methodName, argTypes);
@@ -561,9 +566,11 @@ public class ReflectionPacketInterceptor implements PacketInterceptor {
     }
 
     public static Object invokeMethodReturn(Object object, String methodName, Object... args) {
+        if (object == null || methodName == null || args == null) return null;
         try {
             Class<?>[] argTypes = new Class<?>[args.length];
             for (int i = 0; i < args.length; i++) {
+                if (args[i] == null) return null;
                 argTypes[i] = args[i].getClass();
             }
             Method method = object.getClass().getMethod(methodName, argTypes);
