@@ -78,6 +78,19 @@ public class ParticleTrail {
         return activeTrails.size();
     }
 
+    public void stopByEffect(String effectName) {
+        if (effectName == null) return;
+        activeTrails.entrySet().removeIf(entry -> effectName.equals(entry.getValue().effectName));
+        if (activeTrails.isEmpty() && task != null) {
+            task.cancel();
+            task = null;
+        }
+    }
+
+    public java.util.Set<UUID> getActivePlayerIds() {
+        return java.util.Collections.unmodifiableSet(new java.util.HashSet<>(activeTrails.keySet()));
+    }
+
     private void tick() {
         if (activeTrails.isEmpty()) {
             if (task != null) {
