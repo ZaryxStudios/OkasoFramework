@@ -63,10 +63,16 @@ public class ReflectionPacketInterceptor implements PacketInterceptor {
         List<HandlerEntry> incoming = incomingHandlers.get(packetName);
         if (incoming != null) {
             removed = incoming.removeIf(entry -> entry.handler == handler) || removed;
+            if (incoming.isEmpty()) {
+                incomingHandlers.remove(packetName);
+            }
         }
         List<HandlerEntry> outgoing = outgoingHandlers.get(packetName);
         if (outgoing != null) {
             removed = outgoing.removeIf(entry -> entry.handler == handler) || removed;
+            if (outgoing.isEmpty()) {
+                outgoingHandlers.remove(packetName);
+            }
         }
         return removed;
     }
@@ -135,12 +141,25 @@ public class ReflectionPacketInterceptor implements PacketInterceptor {
     }
 
     public int removeHandlers(Predicate<PacketHandler> predicate) {
+        if (predicate == null) return 0;
         int count = 0;
-        for (List<HandlerEntry> list : incomingHandlers.values()) {
-            count += list.removeIf(entry -> predicate.test(entry.handler)) ? 1 : 0;
+        for (Map.Entry<String, List<HandlerEntry>> mapEntry : new ArrayList<>(incomingHandlers.entrySet())) {
+            List<HandlerEntry> list = mapEntry.getValue();
+            int before = list.size();
+            list.removeIf(entry -> predicate.test(entry.handler));
+            count += before - list.size();
+            if (list.isEmpty()) {
+                incomingHandlers.remove(mapEntry.getKey());
+            }
         }
-        for (List<HandlerEntry> list : outgoingHandlers.values()) {
-            count += list.removeIf(entry -> predicate.test(entry.handler)) ? 1 : 0;
+        for (Map.Entry<String, List<HandlerEntry>> mapEntry : new ArrayList<>(outgoingHandlers.entrySet())) {
+            List<HandlerEntry> list = mapEntry.getValue();
+            int before = list.size();
+            list.removeIf(entry -> predicate.test(entry.handler));
+            count += before - list.size();
+            if (list.isEmpty()) {
+                outgoingHandlers.remove(mapEntry.getKey());
+            }
         }
         return count;
     }
@@ -201,6 +220,7 @@ public class ReflectionPacketInterceptor implements PacketInterceptor {
 
     public static PacketHandler createFieldModifier(String fieldName, Object newValue) {
         return (player, packet) -> {
+            if (packet == null || newValue == null || fieldName == null) return packet;
             try {
                 Method setter = packet.getClass().getMethod("set" + capitalize(fieldName), newValue.getClass());
                 setter.invoke(packet, newValue);
@@ -212,6 +232,7 @@ public class ReflectionPacketInterceptor implements PacketInterceptor {
 
     public static PacketHandler createFieldReader(String fieldName, Consumer<Object> consumer) {
         return (player, packet) -> {
+            if (packet == null || consumer == null || fieldName == null) return packet;
             try {
                 Method getter = packet.getClass().getMethod("get" + capitalize(fieldName));
                 Object value = getter.invoke(packet);
@@ -261,6 +282,9 @@ public class ReflectionPacketInterceptor implements PacketInterceptor {
             if (packetClass != null) {
                 Class<?>[] argTypes = new Class<?>[args.length];
                 for (int i = 0; i < args.length; i++) {
+                    if (args[i] == null) {
+                        return null;
+                    }
                     argTypes[i] = args[i].getClass();
                 }
                 return packetClass.getConstructor(argTypes).newInstance(args);
@@ -466,19 +490,39 @@ public class ReflectionPacketInterceptor implements PacketInterceptor {
             Class<?> playerClass = player.getClass();
             Method getHandle = playerClass.getMethod("getHandle");
             Object nmsPlayer = getHandle.invoke(player);
+            if (nmsPlayer == null) return;
             Class<?> nmsPlayerClass = nmsPlayer.getClass();
-            Method connectionField = nmsPlayerClass.getMethod("getConnection");
-            Object connection = connectionField.invoke(nmsPlayer);
+            Method connectionMethod = nmsPlayerClass.getMethod("getConnection");
+            Object connection = connectionMethod.invoke(nmsPlayer);
+            if (connection == null) return;
             Class<?> packetClass = PacketCompatibilityResolver.getNMSClass("network.protocol.Packet");
             if (packetClass != null) {
-                Method sendPacket = connection.getClass().getMethod("sendPacket", packetClass);
-                sendPacket.invoke(connection, packet);
+                Method sendMethod;
+                try {
+                    sendMethod = connection.getClass().getMethod("sendPacket", packetClass);
+                } catch (NoSuchMethodException e) {
+                    sendMethod = connection.getClass().getMethod("send", packetClass);
+                }
+                sendMethod.invoke(connection, packet);
             }
         } catch (Exception ignored) {
         }
     }
 
+    public static void sendPacketToPlayers(java.util.Collection<?> players, Object packet) {
+        if (players == null || packet == null) return;
+        for (Object player : players) {
+            sendPacket(player, packet);
+        }
+    }
+
+    public static void broadcastPacket(Object packet) {
+        if (packet == null) return;
+        sendPacketToPlayers(Bukkit.getOnlinePlayers(), packet);
+    }
+
     public static void sendPackets(Object player, Object... packets) {
+        if (packets == null) return;
         for (Object packet : packets) {
             sendPacket(player, packet);
         }
@@ -506,6 +550,7 @@ public class ReflectionPacketInterceptor implements PacketInterceptor {
     }
 
     public static void setField(Object object, String fieldName, Object value) {
+        if (object == null || fieldName == null) return;
         try {
             java.lang.reflect.Field field = object.getClass().getDeclaredField(fieldName);
             field.setAccessible(true);
@@ -515,6 +560,7 @@ public class ReflectionPacketInterceptor implements PacketInterceptor {
     }
 
     public static Object getField(Object object, String fieldName) {
+        if (object == null || fieldName == null) return null;
         try {
             java.lang.reflect.Field field = object.getClass().getDeclaredField(fieldName);
             field.setAccessible(true);
@@ -525,9 +571,11 @@ public class ReflectionPacketInterceptor implements PacketInterceptor {
     }
 
     public static void invokeMethod(Object object, String methodName, Object... args) {
+        if (object == null || methodName == null || args == null) return;
         try {
             Class<?>[] argTypes = new Class<?>[args.length];
             for (int i = 0; i < args.length; i++) {
+                if (args[i] == null) return;
                 argTypes[i] = args[i].getClass();
             }
             Method method = object.getClass().getMethod(methodName, argTypes);
@@ -537,9 +585,11 @@ public class ReflectionPacketInterceptor implements PacketInterceptor {
     }
 
     public static Object invokeMethodReturn(Object object, String methodName, Object... args) {
+        if (object == null || methodName == null || args == null) return null;
         try {
             Class<?>[] argTypes = new Class<?>[args.length];
             for (int i = 0; i < args.length; i++) {
+                if (args[i] == null) return null;
                 argTypes[i] = args[i].getClass();
             }
             Method method = object.getClass().getMethod(methodName, argTypes);

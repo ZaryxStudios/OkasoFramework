@@ -91,6 +91,7 @@ public class ArmorStandRenderer implements HologramRenderer {
             Item item = world.dropItem(loc, stack);
             item.setPickupDelay(Integer.MAX_VALUE);
             item.setUnlimitedLifetime(true);
+            item.setGravity(false);
             item.setVelocity(item.getVelocity().zero());
             entities.add(item);
             return item;

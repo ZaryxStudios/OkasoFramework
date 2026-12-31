@@ -131,7 +131,7 @@ public class GUIItemAnimator {
 
     public void countdown(GUI gui, int slot, int fromSeconds, String format,
                           GUIItem baseItem, Runnable onFinish) {
-        if (baseItem == null || fromSeconds <= 0) return;
+        if (baseItem == null || fromSeconds <= 0 || format == null) return;
         stop(gui, slot);
         final int[] remaining = {fromSeconds};
         BukkitRunnable task = new BukkitRunnable() {

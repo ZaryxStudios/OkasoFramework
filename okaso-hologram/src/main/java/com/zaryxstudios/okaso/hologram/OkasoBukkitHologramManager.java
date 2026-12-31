@@ -307,6 +307,6 @@ public class OkasoBukkitHologramManager implements HologramManager {
     }
 
     public void clearRegistry() {
-        holograms.clear();
+        removeAll();
     }
 }

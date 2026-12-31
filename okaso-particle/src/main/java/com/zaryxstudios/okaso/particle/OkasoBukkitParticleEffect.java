@@ -239,8 +239,9 @@ public class OkasoBukkitParticleEffect implements OkasoParticleEffect {
 
     @Override
     public void playInCircle(Object center, double radius, int count, double speed) {
-        if (!(center instanceof Location)) return;
+        if (!(center instanceof Location) || count <= 0) return;
         Location centerLoc = (Location) center;
+        if (centerLoc.getWorld() == null) return;
         for (int i = 0; i < count; i++) {
             double angle = 2 * Math.PI * i / count;
             double x = centerLoc.getX() + radius * Math.cos(angle);

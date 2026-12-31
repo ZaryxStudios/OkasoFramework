@@ -148,10 +148,8 @@ public class OkasoBukkitItemBuilder implements ItemBuilder {
             } catch (Exception ignored) {
             }
         } else {
-            ItemMeta im = itemStack.getItemMeta();
-            if (im instanceof Damageable) {
-                ((Damageable) im).setDamage(durability);
-                itemStack.setItemMeta(im);
+            if (meta instanceof Damageable) {
+                ((Damageable) meta).setDamage(durability);
             }
         }
         return this;
@@ -179,8 +177,10 @@ public class OkasoBukkitItemBuilder implements ItemBuilder {
                 Class<?> itemFlagClass = Class.forName("org.bukkit.inventory.ItemFlag");
                 Method valueOf = itemFlagClass.getMethod("valueOf", String.class);
                 Object hideEnchants = valueOf.invoke(null, "HIDE_ENCHANTS");
-                Method addItemFlags = ItemMeta.class.getMethod("addItemFlags", itemFlagClass);
-                addItemFlags.invoke(meta, hideEnchants);
+                Object flagsArray = java.lang.reflect.Array.newInstance(itemFlagClass, 1);
+                java.lang.reflect.Array.set(flagsArray, 0, hideEnchants);
+                Method addItemFlags = ItemMeta.class.getMethod("addItemFlags", flagsArray.getClass());
+                addItemFlags.invoke(meta, flagsArray);
             } catch (Exception ignored) {
             }
         }

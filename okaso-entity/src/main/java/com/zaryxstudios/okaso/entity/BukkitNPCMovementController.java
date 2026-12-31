@@ -117,11 +117,12 @@ public class BukkitNPCMovementController implements NPCMovementController {
 
     @Override
     public boolean isMoving(NPCHandle handle) {
-        return patrols.containsKey(handle.getUniqueId());
+        return handle != null && handle.getUniqueId() != null && patrols.containsKey(handle.getUniqueId());
     }
 
     @Override
     public List<NPCWaypoint> getWaypoints(NPCHandle handle) {
+        if (handle == null || handle.getUniqueId() == null) return Collections.emptyList();
         PatrolState state = patrols.get(handle.getUniqueId());
         return state != null ? Collections.unmodifiableList(state.waypoints) : Collections.emptyList();
     }

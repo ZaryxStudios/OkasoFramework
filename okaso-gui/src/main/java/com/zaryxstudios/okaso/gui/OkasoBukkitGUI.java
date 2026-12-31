@@ -944,7 +944,7 @@ public class OkasoBukkitGUI implements GUI, Listener {
 
     public void countdownSlot(int slot, int seconds, String format, GUIItem baseItem, Runnable onFinish) {
         if (slot < 0 || slot >= size) return;
-        if (baseItem == null || seconds <= 0) return;
+        if (baseItem == null || seconds <= 0 || format == null) return;
         stopAnimation();
         final int[] remaining = {seconds};
         this.animTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
@@ -1058,6 +1058,7 @@ public class OkasoBukkitGUI implements GUI, Listener {
         if (!event.getInventory().equals(inventory)) return;
 
         int rawSlot = event.getRawSlot();
+        if (rawSlot < 0) return;
         boolean topInv = rawSlot < size;
 
         if (topInv) {
@@ -1123,7 +1124,7 @@ public class OkasoBukkitGUI implements GUI, Listener {
         if (closeHandler != null) {
             closeHandler.accept(event.getPlayer());
         }
-        if (inventory.getViewers().isEmpty() && registered) {
+        if (inventory.getViewers().size() <= 1 && registered) {
             stopAnimation();
             HandlerList.unregisterAll(this);
             registered = false;

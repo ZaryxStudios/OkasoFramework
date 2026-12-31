@@ -26,32 +26,38 @@ public class ReflectionNBTCompound implements NBTCompound {
 
     @Override
     public int getInt(String key) {
-        return (int) invoke("getInt", key);
+        Object result = invoke("getInt", key);
+        return result instanceof Number ? ((Number) result).intValue() : 0;
     }
 
     @Override
     public double getDouble(String key) {
-        return (double) invoke("getDouble", key);
+        Object result = invoke("getDouble", key);
+        return result instanceof Number ? ((Number) result).doubleValue() : 0.0;
     }
 
     @Override
     public long getLong(String key) {
-        return (long) invoke("getLong", key);
+        Object result = invoke("getLong", key);
+        return result instanceof Number ? ((Number) result).longValue() : 0L;
     }
 
     @Override
     public short getShort(String key) {
-        return (short) invoke("getShort", key);
+        Object result = invoke("getShort", key);
+        return result instanceof Number ? ((Number) result).shortValue() : (short) 0;
     }
 
     @Override
     public byte getByte(String key) {
-        return (byte) invoke("getByte", key);
+        Object result = invoke("getByte", key);
+        return result instanceof Number ? ((Number) result).byteValue() : (byte) 0;
     }
 
     @Override
     public boolean getBoolean(String key) {
-        return (boolean) invoke("getBoolean", key);
+        Object result = invoke("getBoolean", key);
+        return result instanceof Boolean ? (Boolean) result : false;
     }
 
     @Override
@@ -76,6 +82,7 @@ public class ReflectionNBTCompound implements NBTCompound {
     @Override
     @SuppressWarnings("unchecked")
     public Set<String> getKeys() {
+        if (handle == null) return java.util.Collections.emptySet();
         try {
             Method getKeys = handle.getClass().getMethod("getKeys");
             return (Set<String>) getKeys.invoke(handle);
@@ -143,6 +150,7 @@ public class ReflectionNBTCompound implements NBTCompound {
 
     @Override
     public boolean hasKey(String key) {
+        if (handle == null || key == null) return false;
         try {
             Method hasKey = handle.getClass().getMethod("hasKey", String.class);
             return (boolean) hasKey.invoke(handle, key);
@@ -158,6 +166,7 @@ public class ReflectionNBTCompound implements NBTCompound {
 
     @Override
     public void remove(String key) {
+        if (handle == null || key == null) return;
         try {
             Method remove = handle.getClass().getMethod("remove", String.class);
             remove.invoke(handle, key);
@@ -183,7 +192,7 @@ public class ReflectionNBTCompound implements NBTCompound {
 
     @Override
     public void clear() {
-        for (String key : getKeys()) {
+        for (String key : new java.util.HashSet<>(getKeys())) {
             remove(key);
         }
     }
@@ -202,10 +211,14 @@ public class ReflectionNBTCompound implements NBTCompound {
         try {
             Class<?>[] paramTypes = new Class<?>[args.length];
             for (int i = 0; i < args.length; i++) {
+                if (args[i] == null) {
+                    return null;
+                }
                 paramTypes[i] = args[i].getClass();
                 if (paramTypes[i] == Integer.class) paramTypes[i] = int.class;
                 else if (paramTypes[i] == Double.class) paramTypes[i] = double.class;
                 else if (paramTypes[i] == Long.class) paramTypes[i] = long.class;
+                else if (paramTypes[i] == Float.class) paramTypes[i] = float.class;
                 else if (paramTypes[i] == Short.class) paramTypes[i] = short.class;
                 else if (paramTypes[i] == Byte.class) paramTypes[i] = byte.class;
                 else if (paramTypes[i] == Boolean.class) paramTypes[i] = boolean.class;

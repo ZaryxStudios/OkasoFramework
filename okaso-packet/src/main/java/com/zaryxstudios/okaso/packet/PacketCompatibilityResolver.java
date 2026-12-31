@@ -22,7 +22,8 @@ final class PacketCompatibilityResolver {
     private static final ConcurrentMap<String, Class<?>> CLASS_CACHE = new ConcurrentHashMap<>();
 
     static {
-        String versionString = Bukkit.getServer().getClass().getPackage().getName().split("\\.")[3];
+        String[] pkgParts = Bukkit.getServer().getClass().getPackage().getName().split("\\.");
+        String versionString = pkgParts.length > 3 ? pkgParts[3] : "";
         VERSION = versionString;
         
         int major = 1;
@@ -309,6 +310,10 @@ final class PacketCompatibilityResolver {
 
     public static Optional<Class<?>> getOptionalNMSClassParticle(String className) {
         return Optional.ofNullable(getNMSClassParticle(className));
+    }
+
+    public static void clearCache() {
+        CLASS_CACHE.clear();
     }
 
     public static Optional<Class<?>> getOptionalNMSClassSound(String className) {
